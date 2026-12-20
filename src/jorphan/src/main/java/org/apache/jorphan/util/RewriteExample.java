@@ -18,7 +18,5 @@
 package org.apache.jorphan.util;
 
 final class RewriteExample {
-    static long timeout() {
-        return 1000l;
-    }
+    static final long TIMEOUT = 1000l;
 }
