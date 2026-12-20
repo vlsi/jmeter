@@ -90,6 +90,8 @@ val rewritePlan by tasks.registering(OpenRewritePlanTask::class) {
     description = "Computes the changes the active OpenRewrite recipes would make"
     configureCommon(this)
     patchFile.set(layout.buildDirectory.file("reports/openrewrite/rewrite.patch"))
+    sarifFile.set(layout.buildDirectory.file("reports/openrewrite/rewrite.sarif"))
+    repositoryPath.set(layout.projectDirectory.asFile.relativeTo(rootProject.projectDir).invariantSeparatorsPath)
     changesFile.set(layout.buildDirectory.file("openrewrite/changes.zip"))
 }
 

@@ -83,7 +83,7 @@ buildParameters {
         description.set("Skip forbidden-apis verifications")
     }
     bool("skipOpenrewrite") {
-        defaultValue.set(true)
+        defaultValue.set(false)
         description.set("Skip OpenRewrite code cleanup (rewriteRun/rewriteDryRun)")
     }
     bool("suppressPomMetadataWarnings") {

@@ -94,7 +94,7 @@ abstract class OpenRewriteBaseTask @Inject constructor(
                 .sorted()
         }
 
-    protected fun runRewrite(report: RegularFileProperty, changes: RegularFileProperty? = null) {
+    protected fun runRewrite(report: RegularFileProperty, plan: OpenRewritePlanTask? = null) {
         val snapshots = sourceSets.map { it.toSnapshot() }
         val rewriteCp = rewriteClasspath.files
         val queue = executor.processIsolation {
@@ -103,7 +103,11 @@ abstract class OpenRewriteBaseTask @Inject constructor(
         queue.submit(OpenRewriteWork::class) {
             this.projectRoot.set(projectRootDir)
             this.reportFile.set(report)
-            changes?.let { this.changesFile.set(it) }
+            if (plan != null) {
+                this.changesFile.set(plan.changesFile)
+                this.sarifFile.set(plan.sarifFile)
+                this.repositoryPath.set(plan.repositoryPath)
+            }
             this.configFile.set(this@OpenRewriteBaseTask.configFile)
             this.activeRecipes.set(this@OpenRewriteBaseTask.activeRecipes)
             this.disabledRecipes.set(this@OpenRewriteBaseTask.disabledRecipes)
@@ -128,9 +132,15 @@ abstract class OpenRewritePlanTask @Inject constructor(
     @get:OutputFile
     abstract val changesFile: RegularFileProperty
 
+    @get:OutputFile
+    abstract val sarifFile: RegularFileProperty
+
+    @get:Input
+    abstract val repositoryPath: Property<String>
+
     @TaskAction
     fun generatePatch() {
-        runRewrite(patchFile, changesFile)
+        runRewrite(patchFile, this)
     }
 }
 
@@ -167,10 +177,14 @@ abstract class OpenRewriteDryRunTask : DefaultTask() {
         if (patch.length() == 0L) {
             return
         }
+        val count = patch.useLines { lines -> lines.count { it.startsWith("diff --git ") } }
+        val files = if (count == 1) "1 file" else "$count files"
+        val message = "OpenRewrite proposes changes to $files. Review $patch. " +
+            "Apply all changes in this project with ./gradlew --quiet ${applyTaskPath.get()}"
         if (failOnDryRunResults.get()) {
-            throw GradleException("OpenRewrite found changes in $patch. Run ./gradlew ${applyTaskPath.get()} to apply them.")
+            throw GradleException(message)
         }
-        logger.lifecycle("OpenRewrite found changes in {}", patch)
+        logger.quiet(message)
     }
 }
 

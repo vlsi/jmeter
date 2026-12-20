@@ -96,21 +96,23 @@ remain available as aliases. `-PskipAutostyle=true` skips the formatting tasks.
 
 #### OpenRewrite cleanup
 
-OpenRewrite is opt-in and processes Java and Kotlin sources by default.
+OpenRewrite tasks are available by default and process Java and Kotlin sources.
 Preview the changes for one project with `rewriteDryRun`, or apply them with `rewriteRun`.
 Use `-PopenrewriteKotlin=false` to skip `.kt` files.
 OpenRewrite runs up to three projects in parallel so the Java and Kotlin compilers can reuse warm worker JVMs.
 Use `-PopenrewriteMaxWorkers=2` to change this limit without limiting other Gradle tasks.
-The preview writes `build/reports/openrewrite/rewrite.patch` under the selected project.
+The preview writes `rewrite.patch` and `rewrite.sarif` under the selected project's `build/reports/openrewrite/`.
+The SARIF report points to the first proposed edit in each existing file and lists all contributing recipes.
+For files with multiple recipes, use the patch to review individual edits. Recipe attribution is per file.
 
 ```bash
-./gradlew --quiet -PskipOpenrewrite=false :src:jorphan:rewriteDryRun
-./gradlew --quiet -PskipOpenrewrite=false :src:jorphan:rewriteRun
+./gradlew --quiet :src:jorphan:rewriteDryRun
+./gradlew --quiet :src:jorphan:rewriteRun
 ```
 
 The preview reports proposed changes without failing the build. Review the patch before applying it.
 OpenRewrite needs compiled types and reprocesses affected projects. Run it explicitly when refactoring.
-Neither `style` nor `styleCheck` runs it, even when the tasks are enabled. Use `formatCheck` for routine edits.
+Use `-PskipOpenrewrite=true` to disable task registration. Use `formatCheck` for routine edits.
 
 ## Compiling Code
 

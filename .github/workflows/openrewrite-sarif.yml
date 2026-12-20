@@ -1,0 +1,31 @@
+name: OpenRewrite SARIF prototype
+
+on:
+  push:
+    branches: [experiment/openrewrite-sarif]
+  pull_request:
+    branches: [openrewrite]
+
+permissions:
+  contents: read
+
+jobs:
+  jorphan:
+    if: github.repository == 'vlsi/jmeter'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: ./gradlew --quiet :build-logic:openrewrite:test :src:jorphan:rewriteDryRun
+      - uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: src/jorphan/build/reports/openrewrite/rewrite.sarif
+          category: openrewrite-jorphan

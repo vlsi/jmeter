@@ -107,6 +107,8 @@ interface OpenRewriteParameters : WorkParameters {
     val projectRoot: DirectoryProperty
     val reportFile: RegularFileProperty
     val changesFile: RegularFileProperty
+    val sarifFile: RegularFileProperty
+    val repositoryPath: Property<String>
 
     val configFile: RegularFileProperty
     val activeRecipes: SetProperty<String>
@@ -236,13 +238,23 @@ abstract class OpenRewriteWork : WorkAction<OpenRewriteParameters> {
     private fun writePatch(results: List<Result>) {
         val patch = parameters.reportFile.get().asFile
         patch.parentFile.mkdirs()
+        val findings = mutableListOf<RewriteFinding>()
         val diffs = results.mapNotNull { result ->
             result.diff().takeIf { it.isNotBlank() }?.also {
                 val path = (result.after ?: result.before)?.sourcePath
                 logger.lifecycle("These recipes would make changes to {}:", path)
                 logRecipesThatMadeChanges(result)
+                val original = result.before
+                if (original != null) {
+                    val recipes = result.recipes.mapNotNull { stack -> stack.lastOrNull() }
+                        .map { recipe -> RewriteRule(recipe.name, recipe.displayName, recipe.description) }
+                        .distinctBy { rule -> rule.id }.sortedBy { rule -> rule.id }
+                    val source = original.sourcePath.toFile().invariantSeparatorsPath
+                    findings += RewriteFinding(source, firstEditLine(it), recipes)
+                }
             }
         }
+        parameters.sarifFile.get().asFile.writeText(rewriteSarif(parameters.repositoryPath.get(), findings))
         patch.writeText(if (diffs.isEmpty()) "" else diffs.joinToString("\n") + "\n")
     }
 
