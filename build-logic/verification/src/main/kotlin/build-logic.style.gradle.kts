@@ -27,7 +27,7 @@ if (!buildParameters.skipAutostyle) {
     apply(plugin = "build-logic.format")
 }
 
-if (!buildParameters.skipOpenrewrite) {
+if (!buildParameters.skipOpenrewrite && providers.gradleProperty("openrewriteEffort").orNull != "off") {
     apply(plugin = "build-logic.openrewrite")
 }
 

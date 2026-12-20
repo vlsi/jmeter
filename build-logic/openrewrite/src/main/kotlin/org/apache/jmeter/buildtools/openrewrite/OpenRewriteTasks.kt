@@ -169,7 +169,7 @@ abstract class OpenRewriteDryRunTask : DefaultTask() {
     abstract val failOnDryRunResults: Property<Boolean>
 
     @get:Input
-    abstract val applyTaskPath: Property<String>
+    abstract val applyCommand: Property<String>
 
     @TaskAction
     fun report() {
@@ -180,7 +180,7 @@ abstract class OpenRewriteDryRunTask : DefaultTask() {
         val count = patch.useLines { lines -> lines.count { it.startsWith("diff --git ") } }
         val files = if (count == 1) "1 file" else "$count files"
         val message = "OpenRewrite proposes changes to $files. Review $patch. " +
-            "Apply all changes in this project with ./gradlew --quiet ${applyTaskPath.get()}"
+            "Apply all changes in this project with ${applyCommand.get()}"
         if (failOnDryRunResults.get()) {
             throw GradleException(message)
         }

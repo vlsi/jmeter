@@ -19,6 +19,11 @@ plugins {
     id("build-logic.openrewrite-base")
 }
 
+val effort = providers.gradleProperty("openrewriteEffort").getOrElse("low")
+require(effort in setOf("low", "medium", "high", "all")) {
+    "Invalid openrewriteEffort '$effort'. Choose off, low, medium, high or all."
+}
+
 dependencies {
     "openrewrite"(platform("org.openrewrite:rewrite-bom:8.90.2"))
     "openrewrite"(platform("org.openrewrite.recipe:rewrite-recipe-bom:3.37.0"))
@@ -39,8 +44,13 @@ openrewrite {
 
     activeStyles.add("org.apache.jmeter.style.Style")
 
-    // See config/openrewrite/rewrite.yml. These static-analysis recipes run on Java and Kotlin.
-    activeRecipes.add("org.apache.jmeter.staticanalysis.CodeCleanup")
+    activeRecipes.add("org.apache.jmeter.staticanalysis.QuickCleanup")
+    if (effort != "low") {
+        activeRecipes.add("org.apache.jmeter.staticanalysis.ExpressionCleanup")
+    }
+    if (effort == "high" || effort == "all") {
+        activeRecipes.add("org.apache.jmeter.staticanalysis.JavaCleanup")
+    }
 
     // The JUnit sampler and its samples exercise JUnit 3 and 4.
     disabledRecipes.add("org.openrewrite.java.testing.junit5.JUnit4to5Migration")
@@ -53,8 +63,10 @@ openrewrite {
         "org.openrewrite.java.testing.cleanup.AssertLiteralBooleanToFailRecipes",
     )
 
-    plugins.withId("build-logic.test-junit5") {
-        activeRecipes.add("org.openrewrite.java.testing.junit5.JUnit5BestPractices")
-        activeRecipes.add("org.openrewrite.java.testing.junit5.CleanupAssertions")
+    if (effort == "all") {
+        plugins.withId("build-logic.test-junit5") {
+            activeRecipes.add("org.openrewrite.java.testing.junit5.JUnit5BestPractices")
+            activeRecipes.add("org.openrewrite.java.testing.junit5.CleanupAssertions")
+        }
     }
 }

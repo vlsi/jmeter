@@ -98,6 +98,20 @@ remain available as aliases. `-PskipAutostyle=true` skips the formatting tasks.
 
 OpenRewrite tasks are available by default and process Java and Kotlin sources.
 Preview the changes for one project with `rewriteDryRun`, or apply them with `rewriteRun`.
+Select the recipe set with `-PopenrewriteEffort=low`. Each level includes the previous level.
+
+| Level | Additional checks |
+| --- | --- |
+| `off` | Disable OpenRewrite task registration |
+| `low` (default) | Uppercase numeric literal suffixes and remove redundant String.valueOf calls on strings |
+| `medium` | Simplify Java and Kotlin expressions, parentheses and string conversions |
+| `high` | Apply Java cleanup and import conventions |
+| `all` | Include JUnit 5 best practices and assertion cleanup where applicable |
+
+The SARIF workflow uses `all`. Disabled recipes stay excluded at every level.
+Use the same effort for preview and application, for example
+`./gradlew --quiet -PopenrewriteEffort=all :src:jorphan:rewriteRun`.
+Even `low` parses the selected project's sources. Use `formatCheck` for routine edits.
 Use `-PopenrewriteKotlin=false` to skip `.kt` files.
 OpenRewrite runs up to three projects in parallel so the Java and Kotlin compilers can reuse warm worker JVMs.
 Use `-PopenrewriteMaxWorkers=2` to change this limit without limiting other Gradle tasks.
@@ -112,7 +126,7 @@ For files with multiple recipes, use the patch to review individual edits. Recip
 
 The preview reports proposed changes without failing the build. Review the patch before applying it.
 OpenRewrite needs compiled types and reprocesses affected projects. Run it explicitly when refactoring.
-Use `-PskipOpenrewrite=true` to disable task registration. Use `formatCheck` for routine edits.
+Use `-PskipOpenrewrite=true` to disable task registration independently of the effort level.
 
 ## Compiling Code
 

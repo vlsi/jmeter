@@ -107,7 +107,9 @@ tasks.register<OpenRewriteDryRunTask>("rewriteDryRun") {
     description = "Reports the changes the active OpenRewrite recipes would make"
     patchFile.set(rewritePlan.flatMap { it.patchFile })
     failOnDryRunResults.set(openrewriteExtension.failOnDryRunResults)
-    applyTaskPath.set("${project.path.removeSuffix(":")}:rewriteRun")
+    val effort = providers.gradleProperty("openrewriteEffort").orNull
+    val option = if (effort == null) "" else "-PopenrewriteEffort=$effort "
+    applyCommand.set("./gradlew --quiet $option${project.path.removeSuffix(":")}:rewriteRun")
 }
 
 tasks.register<OpenRewriteDiagnoseTask>("rewriteDiagnose") {

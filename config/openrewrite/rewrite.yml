@@ -47,17 +47,22 @@ styleConfigs:
         - import all other imports
 ---
 type: specs.openrewrite.org/v1beta/recipe
-name: org.apache.jmeter.staticanalysis.CodeCleanup
-displayName: Code cleanup
+name: org.apache.jmeter.staticanalysis.QuickCleanup
+displayName: Quick cleanup
+description: Normalize numeric literal suffixes and remove redundant string conversions in Java and Kotlin.
+recipeList:
+  - org.openrewrite.staticanalysis.UpperCaseLiteralSuffixes
+  - org.openrewrite.staticanalysis.NoValueOfOnStringType
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: org.apache.jmeter.staticanalysis.ExpressionCleanup
+displayName: Expression cleanup
 description: Simplify expressions and remove redundant operations in Java and Kotlin.
 recipeList:
   - org.openrewrite.staticanalysis.BooleanChecksNotInverted
   - org.openrewrite.staticanalysis.NoToStringOnStringType
-  - org.openrewrite.staticanalysis.NoValueOfOnStringType
   - org.openrewrite.staticanalysis.SimplifyBooleanExpression
   - org.openrewrite.staticanalysis.UnnecessaryParentheses
-  - org.openrewrite.staticanalysis.UpperCaseLiteralSuffixes
-  - org.apache.jmeter.staticanalysis.JavaCleanup
 ---
 type: specs.openrewrite.org/v1beta/recipe
 name: org.apache.jmeter.staticanalysis.JavaCleanup
