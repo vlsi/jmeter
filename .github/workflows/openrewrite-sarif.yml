@@ -4,7 +4,7 @@ on:
   push:
     branches: [experiment/openrewrite-sarif]
   pull_request:
-    branches: [openrewrite]
+    branches: [experiment/openrewrite-sarif]
 
 permissions:
   contents: read
