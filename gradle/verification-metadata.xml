@@ -486,6 +486,9 @@
          </artifact>
       </component>
       <component group="com.uber.nullaway" name="nullaway-bom" version="0.13.4">
+         <artifact name="nullaway-bom-0.13.4.module">
+            <pgp value="C9F5BB47FCF51250930BD8E22F73DAE490984549"/>
+         </artifact>
          <artifact name="nullaway-bom-0.13.4.pom">
             <pgp value="C9F5BB47FCF51250930BD8E22F73DAE490984549"/>
          </artifact>
@@ -1541,6 +1544,9 @@
          </artifact>
       </component>
       <component group="org.springframework.security" name="spring-security-bom" version="7.0.5">
+         <artifact name="spring-security-bom-7.0.5.module">
+            <pgp value="48B086A7D843CFA258E83286928FBF39003C0425"/>
+         </artifact>
          <artifact name="spring-security-bom-7.0.5.pom">
             <pgp value="48B086A7D843CFA258E83286928FBF39003C0425"/>
          </artifact>
